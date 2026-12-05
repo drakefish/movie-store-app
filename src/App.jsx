@@ -66,7 +66,7 @@ export default function App() {
 
   return (
     <div style={styles.app}>
-      <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
+      <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
       {view === 'clerk' && <MovieConcierge />}
 
@@ -80,9 +80,10 @@ export default function App() {
 
       {view === 'library' && (
         <div style={styles.library}>
+          <div style={styles.ticketLabel}>MEMBERSHIP</div>
           <h1 style={styles.h1}>Your Library</h1>
           {library.length === 0 ? (
-            <p style={styles.empty}>No films logged yet. Tap the + button to add one.</p>
+            <p style={styles.empty}>No films logged yet. Tap + to add one.</p>
           ) : (
             <div style={styles.grid}>
               {library.map(f => (
@@ -99,9 +100,9 @@ export default function App() {
             </div>
           )}
           <div style={styles.tools}>
-            <button onClick={exportJSON} style={styles.toolBtn}>Export JSON</button>
+            <button onClick={exportJSON} style={styles.toolBtn}>Export</button>
             <label style={styles.toolBtn}>
-              Import JSON
+              Import
               <input type="file" accept=".json" onChange={importJSON} style={{ display: 'none' }} />
             </label>
           </div>
@@ -117,35 +118,52 @@ export default function App() {
         />
       )}
 
-      <div style={styles.fab}>
-        <button onClick={() => setView('clerk')} style={{ ...styles.fabBtn, ...(view === 'clerk' ? styles.fabOn : {}) }} title="Ask the Clerk">
-          🎬
+      <nav style={styles.nav}>
+        <button onClick={() => setView('clerk')} style={{ ...styles.navBtn, ...(view === 'clerk' ? styles.navOn : {}) }}>
+          <span style={styles.navIcon}>🎬</span>
+          <span style={styles.navLabel}>Clerk</span>
         </button>
-        <button onClick={() => { setEditing(null); setView('log') }} style={{ ...styles.fabBtn, ...(view === 'log' ? styles.fabOn : {}) }} title="Log a film">
-          +
+        <button onClick={() => { setEditing(null); setView('log') }} style={{ ...styles.navBtn, ...(view === 'log' ? styles.navOn : {}) }}>
+          <span style={styles.navIcon}>+</span>
+          <span style={styles.navLabel}>Log</span>
         </button>
-        <button onClick={() => setView('library')} style={{ ...styles.fabBtn, ...(view === 'library' ? styles.fabOn : {}) }} title="Library">
-          📚
+        <button onClick={() => setView('library')} style={{ ...styles.navBtn, ...(view === 'library' ? styles.navOn : {}) }}>
+          <span style={styles.navIcon}>📚</span>
+          <span style={styles.navLabel}>Library</span>
         </button>
-      </div>
+      </nav>
     </div>
   )
 }
 
 const styles = {
-  app: { minHeight: '100vh', background: '#060608', color: '#d0d0da', position: 'relative' },
-  library: { maxWidth: 560, margin: '0 auto', padding: '40px 20px 100px' },
-  h1: { fontFamily: "'Cormorant Garamond', serif", fontSize: 36, fontWeight: 400, textAlign: 'center', color: '#f0ece6', marginBottom: 24 },
-  empty: { textAlign: 'center', color: '#6e6e80', fontStyle: 'italic' },
-  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 16 },
-  card: { background: '#0c0c10', border: '1px solid #1a1a24', borderRadius: 12, padding: 8, textAlign: 'center', cursor: 'pointer', color: 'inherit' },
-  cardPoster: { width: '100%', borderRadius: 6, aspectRatio: '2/3', objectFit: 'cover' },
-  placeholder: { width: '100%', aspectRatio: '2/3', background: '#1a1a24', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 32, color: '#c9a87c' },
-  cardTitle: { fontSize: 13, marginTop: 8, lineHeight: 1.3 },
-  cardMeta: { fontSize: 11, color: '#8a8a9a', marginTop: 2 },
-  tools: { display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32 },
-  toolBtn: { padding: '8px 16px', background: 'transparent', border: '1px solid #2a2a36', borderRadius: 8, color: '#8a8a9a', fontSize: 12, cursor: 'pointer' },
-  fab: { position: 'fixed', bottom: 24, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 12, zIndex: 50, background: '#0c0c10ee', padding: '10px 16px', borderRadius: 28, border: '1px solid #1a1a24', backdropFilter: 'blur(8px)' },
-  fabBtn: { width: 48, height: 48, borderRadius: '50%', border: '1px solid #2a2a36', background: '#101018', color: '#c9a87c', fontSize: 20, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' },
-  fabOn: { background: '#c9a87c', color: '#060608', borderColor: '#c9a87c' },
+  app: { minHeight: '100vh', background: '#0e0c0a', color: '#e8e0d4', position: 'relative' },
+  library: { maxWidth: 560, margin: '0 auto', padding: '40px 20px 140px' },
+  ticketLabel: { fontSize: 9, letterSpacing: '3px', color: '#f5c518', fontWeight: 700, textAlign: 'center', marginBottom: 6 },
+  h1: { fontFamily: "'Cormorant Garamond', serif", fontSize: 40, fontWeight: 500, textAlign: 'center', color: '#f5f0e6', marginBottom: 28 },
+  empty: { textAlign: 'center', color: '#6a6458', fontStyle: 'italic' },
+  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))', gap: 14 },
+  card: { background: '#161410', border: '1px solid #2a241c', borderRadius: 8, padding: 8, textAlign: 'center', cursor: 'pointer', color: 'inherit' },
+  cardPoster: { width: '100%', borderRadius: 4, aspectRatio: '2/3', objectFit: 'cover' },
+  placeholder: { width: '100%', aspectRatio: '2/3', background: '#1e1a16', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, color: '#f5c518' },
+  cardTitle: { fontSize: 12, marginTop: 8, lineHeight: 1.3, color: '#e8e0d4' },
+  cardMeta: { fontSize: 10, color: '#8a8070', marginTop: 2 },
+  tools: { display: 'flex', gap: 12, justifyContent: 'center', marginTop: 28 },
+  toolBtn: { padding: '10px 18px', background: 'transparent', border: '1px solid #2a241c', borderRadius: 8, color: '#8a8070', fontSize: 12, cursor: 'pointer' },
+  nav: { 
+    position: 'fixed', bottom: 16, left: '50%', transform: 'translateX(-50%)', 
+    display: 'flex', gap: 4, zIndex: 50, 
+    background: 'linear-gradient(180deg, #1a1612ee, #12100eee)', 
+    padding: '8px 12px', borderRadius: 16, 
+    border: '1px solid #2a241c',
+    boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+  },
+  navBtn: { 
+    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
+    padding: '10px 18px', borderRadius: 12, border: 'none', 
+    background: 'transparent', color: '#8a8070', cursor: 'pointer',
+  },
+  navOn: { background: '#f5c518', color: '#1a1408' },
+  navIcon: { fontSize: 18 },
+  navLabel: { fontSize: 9, fontWeight: 600, letterSpacing: '0.5px', textTransform: 'uppercase' },
 }
