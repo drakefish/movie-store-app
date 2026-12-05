@@ -80,179 +80,198 @@ export default function ReturnSlip({ onSave, onCancel, existing }) {
   const halfStars = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]
 
   return (
-    <form onSubmit={handleSubmit} style={styles.form}>
-      <div style={styles.header}>
-        <h2 style={styles.h2}>Return Slip</h2>
-        <button type="button" onClick={onCancel} style={styles.close}>✕</button>
-      </div>
-
-      <label style={styles.label}>Title</label>
-      <input
-        value={titleQuery}
-        onChange={e => { setTitleQuery(e.target.value); setSelected(null) }}
-        placeholder="Search for a film…"
-        style={styles.input}
-        autoFocus
-      />
-      {suggestions.length > 0 && (
-        <div style={styles.suggestions}>
-          {suggestions.map(s => (
-            <button key={s.tmdbId} type="button" onClick={() => selectSuggestion(s)} style={styles.suggestion}>
-              {s.posterUrl && <img src={s.posterUrl} alt="" style={styles.thumb} />}
-              <span>{s.title} {s.year && `(${s.year})`}</span>
-            </button>
-          ))}
-        </div>
-      )}
-      {selected?.posterUrl && (
-        <div style={styles.preview}>
-          <img src={selected.posterUrl} alt="" style={styles.poster} />
+    <div style={styles.wrap}>
+      <form onSubmit={handleSubmit} style={styles.form}>
+        <div style={styles.header}>
           <div>
-            <strong>{selected.title}</strong> {selected.year && `(${selected.year})`}
-            {selected.runtime && <div style={styles.meta}>{selected.runtime} min</div>}
-            {selected.genres?.length > 0 && <div style={styles.meta}>{selected.genres.join(', ')}</div>}
-            {loadingDetails && <div style={styles.meta}>Loading details…</div>}
+            <div style={styles.ticketLabel}>RETURN SLIP</div>
+            <h2 style={styles.h2}>Log a Film</h2>
+          </div>
+          <button type="button" onClick={onCancel} style={styles.close}>✕</button>
+        </div>
+
+        <div style={styles.section}>
+          <label style={styles.label}>Title</label>
+          <input
+            value={titleQuery}
+            onChange={e => { setTitleQuery(e.target.value); setSelected(null) }}
+            placeholder="Search for a film…"
+            style={styles.input}
+            autoFocus
+          />
+          {suggestions.length > 0 && (
+            <div style={styles.suggestions}>
+              {suggestions.map(s => (
+                <button key={s.tmdbId} type="button" onClick={() => selectSuggestion(s)} style={styles.suggestion}>
+                  {s.posterUrl && <img src={s.posterUrl} alt="" style={styles.thumb} />}
+                  <span>{s.title} {s.year && `(${s.year})`}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {selected?.posterUrl && (
+            <div style={styles.preview}>
+              <img src={selected.posterUrl} alt="" style={styles.poster} />
+              <div>
+                <strong>{selected.title}</strong> {selected.year && `(${selected.year})`}
+                {selected.runtime && <div style={styles.meta}>{selected.runtime} min</div>}
+                {selected.genres?.length > 0 && <div style={styles.meta}>{selected.genres.join(', ')}</div>}
+                {loadingDetails && <div style={styles.meta}>Loading…</div>}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div style={styles.section}>
+          <label style={styles.label}>Rating</label>
+          <div style={styles.stars}>
+            {halfStars.map(v => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => setRating(v)}
+                style={{ ...styles.star, color: v <= rating ? '#f5c518' : '#3a3530' }}
+              >
+                {v % 1 === 0 ? '\u2605' : '\u00bd'}
+              </button>
+            ))}
+            <span style={styles.ratingNum}>{rating || '\u2014'}</span>
           </div>
         </div>
-      )}
 
-      <label style={styles.label}>Rating</label>
-      <div style={styles.stars}>
-        {halfStars.map(v => (
-          <button
-            key={v}
-            type="button"
-            onClick={() => setRating(v)}
-            style={{ ...styles.star, color: v <= rating ? '#c9a87c' : '#3a3a48' }}
-          >
-            {v % 1 === 0 ? '★' : '½'}
-          </button>
-        ))}
-        <span style={styles.ratingNum}>{rating || '—'}</span>
-      </div>
-
-      <label style={styles.label}>Verdict</label>
-      <div style={styles.chips}>
-        {VERDICTS.map(v => (
-          <button
-            key={v.id}
-            type="button"
-            onClick={() => setVerdict(v.id)}
-            style={{ ...styles.chip, ...(verdict === v.id ? styles.chipOn : {}) }}
-          >
-            {v.label}
-          </button>
-        ))}
-      </div>
-
-      <label style={styles.label}>What worked</label>
-      <div style={styles.chips}>
-        {TAGS.map(t => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => toggleTag(setWorkedTags, t)}
-            style={{ ...styles.chip, ...(workedTags.has(t) ? styles.chipOn : {}) }}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
-      <textarea
-        value={workedNotes}
-        onChange={e => setWorkedNotes(e.target.value)}
-        placeholder="Notes on what worked…"
-        style={styles.textarea}
-        rows={2}
-      />
-
-      <label style={styles.label}>What didn't</label>
-      <div style={styles.chips}>
-        {TAGS.map(t => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => toggleTag(setDidntTags, t)}
-            style={{ ...styles.chip, ...(didntTags.has(t) ? styles.chipOn : {}) }}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
-      <textarea
-        value={didntNotes}
-        onChange={e => setDidntNotes(e.target.value)}
-        placeholder="Notes on what didn't…"
-        style={styles.textarea}
-        rows={2}
-      />
-
-      <label style={styles.label}>Review (optional)</label>
-      <textarea
-        value={review}
-        onChange={e => setReview(e.target.value)}
-        style={styles.textarea}
-        rows={3}
-      />
-
-      <div style={styles.row}>
-        <div>
-          <label style={styles.label}>Date watched</label>
-          <input type="date" value={watchedOn} onChange={e => setWatchedOn(e.target.value)} style={styles.input} />
+        <div style={styles.section}>
+          <label style={styles.label}>Verdict</label>
+          <div style={styles.chips}>
+            {VERDICTS.map(v => (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => setVerdict(v.id)}
+                style={{ ...styles.chip, ...(verdict === v.id ? styles.chipOn : {}) }}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
         </div>
-        <div>
-          <label style={styles.label}>Watched with</label>
-          <input value={watchedWith} onChange={e => setWatchedWith(e.target.value)} style={styles.input} />
+
+        <div style={styles.section}>
+          <label style={styles.label}>What worked</label>
+          <div style={styles.chips}>
+            {TAGS.map(t => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => toggleTag(setWorkedTags, t)}
+                style={{ ...styles.chip, ...(workedTags.has(t) ? styles.chipOn : {}) }}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          <textarea
+            value={workedNotes}
+            onChange={e => setWorkedNotes(e.target.value)}
+            placeholder="Notes…"
+            style={styles.textarea}
+            rows={2}
+          />
         </div>
-      </div>
 
-      <label style={styles.check}>
-        <input type="checkbox" checked={rewatch} onChange={e => setRewatch(e.target.checked)} />
-        Rewatch
-      </label>
+        <div style={styles.section}>
+          <label style={styles.label}>What didn't</label>
+          <div style={styles.chips}>
+            {TAGS.map(t => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => toggleTag(setDidntTags, t)}
+                style={{ ...styles.chip, ...(didntTags.has(t) ? styles.chipOn : {}) }}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          <textarea
+            value={didntNotes}
+            onChange={e => setDidntNotes(e.target.value)}
+            placeholder="Notes…"
+            style={styles.textarea}
+            rows={2}
+          />
+        </div>
 
-      <div style={styles.actions}>
-        <button type="button" onClick={onCancel} style={styles.btnSecondary}>Cancel</button>
-        <button type="submit" style={styles.btnPrimary} disabled={!titleQuery.trim()}>
-          Save to Library
-        </button>
-      </div>
-    </form>
+        <div style={styles.section}>
+          <label style={styles.label}>Review (optional)</label>
+          <textarea
+            value={review}
+            onChange={e => setReview(e.target.value)}
+            style={styles.textarea}
+            rows={3}
+          />
+        </div>
+
+        <div style={styles.row}>
+          <div style={{ flex: 1 }}>
+            <label style={styles.label}>Date watched</label>
+            <input type="date" value={watchedOn} onChange={e => setWatchedOn(e.target.value)} style={styles.input} />
+          </div>
+          <div style={{ flex: 1 }}>
+            <label style={styles.label}>Watched with</label>
+            <input value={watchedWith} onChange={e => setWatchedWith(e.target.value)} style={styles.input} />
+          </div>
+        </div>
+
+        <label style={styles.check}>
+          <input type="checkbox" checked={rewatch} onChange={e => setRewatch(e.target.checked)} />
+          Rewatch
+        </label>
+
+        <div style={styles.actions}>
+          <button type="button" onClick={onCancel} style={styles.btnSecondary}>Cancel</button>
+          <button type="submit" style={styles.btnPrimary} disabled={!titleQuery.trim()}>
+            Save to Library
+          </button>
+        </div>
+      </form>
+    </div>
   )
 }
 
 const styles = {
+  wrap: { padding: '24px 16px 120px', maxWidth: 480, margin: '0 auto' },
   form: {
-    background: '#0c0c10',
-    border: '1px solid #1a1a24',
-    borderRadius: 16,
-    padding: 20,
-    maxWidth: 480,
-    margin: '0 auto',
-    color: '#e8e4de',
+    background: 'linear-gradient(180deg, #161410 0%, #12100e 100%)',
+    border: '1px solid #2a241c',
+    borderRadius: 12,
+    padding: '20px 18px 24px',
+    color: '#e8e0d4',
     fontFamily: "'DM Sans', sans-serif",
+    boxShadow: '0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,220,150,0.05)',
   },
-  header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  h2: { fontFamily: "'Cormorant Garamond', serif", fontWeight: 400, fontSize: 28, margin: 0, color: '#c9a87c' },
-  close: { background: 'none', border: 'none', color: '#6e6e80', fontSize: 18, cursor: 'pointer' },
-  label: { display: 'block', fontSize: 11, letterSpacing: '1.5px', textTransform: 'uppercase', color: '#6e6e80', margin: '14px 0 6px' },
-  input: { width: '100%', padding: '10px 12px', background: '#101018', border: '1px solid #222230', borderRadius: 8, color: '#e8e4de', fontSize: 15 },
-  textarea: { width: '100%', padding: '10px 12px', background: '#101018', border: '1px solid #222230', borderRadius: 8, color: '#e8e4de', fontSize: 14, resize: 'vertical' },
-  suggestions: { background: '#101018', border: '1px solid #222230', borderRadius: 8, marginTop: 4, maxHeight: 240, overflow: 'auto' },
-  suggestion: { display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '8px 10px', background: 'none', border: 'none', color: '#e8e4de', textAlign: 'left', cursor: 'pointer' },
-  thumb: { width: 36, height: 54, objectFit: 'cover', borderRadius: 4 },
-  preview: { display: 'flex', gap: 12, marginTop: 12, alignItems: 'flex-start' },
-  poster: { width: 80, borderRadius: 6 },
-  meta: { fontSize: 12, color: '#8a8a9a', marginTop: 2 },
-  stars: { display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' },
-  star: { background: 'none', border: 'none', fontSize: 22, cursor: 'pointer', padding: 2 },
-  ratingNum: { marginLeft: 8, color: '#c9a87c', fontWeight: 600 },
-  chips: { display: 'flex', flexWrap: 'wrap', gap: 6 },
-  chip: { padding: '6px 12px', borderRadius: 16, border: '1px solid #2a2a36', background: '#101018', color: '#8a8a9a', fontSize: 12, cursor: 'pointer' },
-  chipOn: { borderColor: '#c9a87c', background: '#c9a87c22', color: '#c9a87c' },
-  row: { display: 'flex', gap: 12 },
-  check: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, fontSize: 14 },
-  actions: { display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 },
-  btnSecondary: { padding: '10px 18px', background: 'transparent', border: '1px solid #2a2a36', borderRadius: 8, color: '#8a8a9a', cursor: 'pointer' },
-  btnPrimary: { padding: '10px 22px', background: 'linear-gradient(135deg, #c9a87c, #a88b64)', border: 'none', borderRadius: 8, color: '#060608', fontWeight: 700, cursor: 'pointer' },
+  header: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 },
+  ticketLabel: { fontSize: 9, letterSpacing: '3px', color: '#f5c518', fontWeight: 700, marginBottom: 4 },
+  h2: { fontFamily: "'Cormorant Garamond', serif", fontWeight: 500, fontSize: 32, margin: 0, color: '#f5f0e6' },
+  close: { background: 'none', border: 'none', color: '#6a6458', fontSize: 18, cursor: 'pointer', padding: 4 },
+  section: { marginBottom: 20 },
+  label: { display: 'block', fontSize: 10, letterSpacing: '1.8px', textTransform: 'uppercase', color: '#8a8070', marginBottom: 8, fontWeight: 600 },
+  input: { width: '100%', padding: '12px 14px', background: '#1a1714', border: '1px solid #2e2820', borderRadius: 8, color: '#e8e0d4', fontSize: 15 },
+  textarea: { width: '100%', padding: '12px 14px', background: '#1a1714', border: '1px solid #2e2820', borderRadius: 8, color: '#e8e0d4', fontSize: 14, resize: 'vertical', marginTop: 8 },
+  suggestions: { background: '#1a1714', border: '1px solid #2e2820', borderRadius: 8, marginTop: 6, maxHeight: 220, overflow: 'auto' },
+  suggestion: { display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '10px 12px', background: 'none', border: 'none', color: '#e8e0d4', textAlign: 'left', cursor: 'pointer' },
+  thumb: { width: 32, height: 48, objectFit: 'cover', borderRadius: 3 },
+  preview: { display: 'flex', gap: 14, marginTop: 14, alignItems: 'flex-start' },
+  poster: { width: 72, borderRadius: 4, boxShadow: '0 4px 12px rgba(0,0,0,0.4)' },
+  meta: { fontSize: 12, color: '#8a8070', marginTop: 2 },
+  stars: { display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' },
+  star: { background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', padding: '4px 2px' },
+  ratingNum: { marginLeft: 10, color: '#f5c518', fontWeight: 600, fontSize: 14 },
+  chips: { display: 'flex', flexWrap: 'wrap', gap: 8 },
+  chip: { padding: '8px 14px', borderRadius: 20, border: '1px solid #2e2820', background: '#1a1714', color: '#8a8070', fontSize: 12, cursor: 'pointer' },
+  chipOn: { borderColor: '#f5c518', background: '#f5c51818', color: '#f5c518' },
+  row: { display: 'flex', gap: 14, marginBottom: 16 },
+  check: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20, fontSize: 14, color: '#c8c0b0' },
+  actions: { display: 'flex', justifyContent: 'flex-end', gap: 12 },
+  btnSecondary: { padding: '12px 20px', background: 'transparent', border: '1px solid #2e2820', borderRadius: 8, color: '#8a8070', cursor: 'pointer', fontSize: 14 },
+  btnPrimary: { padding: '12px 24px', background: 'linear-gradient(180deg, #f5c518, #d4a010)', border: 'none', borderRadius: 8, color: '#1a1408', fontWeight: 700, cursor: 'pointer', fontSize: 14 },
 }
