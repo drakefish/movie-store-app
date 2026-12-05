@@ -1,3 +1,19 @@
 * { box-sizing: border-box; }
-body { margin: 0; background: #060608; }
+body { 
+  margin: 0; 
+  background: #0e0c0a;
+  background-image: 
+    radial-gradient(ellipse at 20% 0%, #1a140c 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, #0c1018 0%, transparent 50%);
+}
 #root { min-height: 100vh; }
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
